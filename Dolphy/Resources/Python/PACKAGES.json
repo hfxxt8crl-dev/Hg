@@ -1,0 +1,19 @@
+{
+  "runtime": "CPython",
+  "version": "3.13.18",
+  "provider": "BeeWare Python-Apple-support 3.13-b20",
+  "installation": "build-time",
+  "policy": "Only iOS-compatible pure-Python wheels are bundled. Native extension wheels require an iOS-built framework and App Store-compliant packaging.",
+  "bundled_packages": [
+    {"name": "requests", "purpose": "HTTP client", "kind": "pure-python"},
+    {"name": "httpx", "purpose": "sync and async HTTP client", "kind": "pure-python"},
+    {"name": "qrcode", "purpose": "QR generation", "kind": "pure-python"},
+    {"name": "packaging", "purpose": "Python package version and requirement parsing", "kind": "pure-python"},
+    {"name": "python-dateutil", "purpose": "Date and time parsing", "kind": "pure-python"}
+  ],
+  "providers": [
+    {"id": "bundled", "name": "Dolphy Bundled Packages", "mode": "offline", "enabled": true},
+    {"id": "pypi-metadata", "name": "PyPI Metadata", "mode": "metadata-only", "enabled": true},
+    {"id": "mobile-forge", "name": "Mobile Forge iOS Wheels", "mode": "build-time-binary-wheels", "enabled": false}
+  ]
+}

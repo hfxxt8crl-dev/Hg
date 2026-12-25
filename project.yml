@@ -26,19 +26,36 @@ targets:
         excludes:
           - "Resources/IRDB"
           - "Resources/Plugins"
+          - "Resources/Python"
       - path: Dolphy/Resources/IRDB
         type: folder
       - path: Dolphy/Resources/Plugins
+        type: folder
+      - path: Dolphy/Resources/Python
+        type: folder
+      - path: Dolphy/Resources/app_packages
         type: folder
     entitlements:
       path: Dolphy/Dolphy.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.dolphy.app
+        com.apple.developer.nfc.readersession.formats:
+          - NDEF
+    info:
+      properties:
+        NSBonjourServices:
+          - _dolphy._tcp
+          - _http._tcp
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dolphy.app
         GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OBJC_BRIDGING_HEADER: Dolphy/Bridge/Dolphy-Bridging-Header.h
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/Python/Python.xcframework/ios-arm64"
+        HEADER_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/Python/Python.xcframework/ios-arm64/Python.framework/Headers"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         INFOPLIST_KEY_CFBundleDisplayName: Dolphy
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -47,11 +64,11 @@ targets:
         INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription: "Dolphy advertises BLE test payloads and HID services."
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Dolphy serves the local audio page and discovers LAN devices."
         INFOPLIST_KEY_NSCameraUsageDescription: "Dolphy scans QR codes."
-        INFOPLIST_KEY_NSBonjourServices: "_dolphy._tcp _http._tcp"
         INFOPLIST_KEY_NFCReaderUsageDescription: "Dolphy reads and writes NFC NDEF tags."
-        INFOPLIST_KEY_com.apple.developer.nfc.readersession.formats: "NDEF TAG"
         TARGETED_DEVICE_FAMILY: "1,2"
-        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    dependencies:
+      - framework: Vendor/Python/Python.xcframework
+        embed: true
   DolphyWidget:
     type: app-extension
     platform: iOS
@@ -62,11 +79,6 @@ targets:
           - group.com.dolphy.app
     sources:
       - path: Widgets
-    entitlements:
-      path: Dolphy/Dolphy.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.dolphy.app
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dolphy.app.widget

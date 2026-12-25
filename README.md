@@ -22,6 +22,11 @@ project.yml                      # XcodeGen
 ```
 
 ## البناء عبر GitHub (المطلوب)
+يجهّز الـ workflow إطار CPython وحزم Python المتوافقة تلقائياً قبل توليد مشروع Xcode.
+للبناء المحلي على macOS نفّذ أولاً `bash Scripts/prepare_python_ios.sh`، ثم ثبّت
+المتطلبات الموجودة في `Dolphy/Resources/Python/requirements-ios.txt` وشغّل
+أوامر XcodeGen/Xcode أدناه. لا يمكن بناء هدف iOS من Windows أو Linux.
+
 ```bash
 git init && git add -A && git commit -m "Dolphy iOS 2.8"
 gh repo create dolphy-ios --private --source=. --remote=origin --push
@@ -47,3 +52,19 @@ xcodebuild -project Dolphy.xcodeproj -scheme Dolphy -sdk iphoneos -configuration
 - BLE: `Scanner` للفحص، `Spam lab` للبثّ، `Dolphy Chat` للمحادثة القريبة.
 - NFC: قراءة/كتابة NDEF (يتطلب جهاز بكامل NFC وEntitlement).
 - Network: شغّل الخادم → QR → افتح الصفحة من جهاز آخر.
+
+
+## Python Runtime (iOS)
+
+Dolphy embeds CPython 3.13.18 using the BeeWare Python-Apple-support XCFramework.
+The pinned framework is downloaded during the macOS GitHub Actions build by
+`Scripts/prepare_python_ios.sh`; the workflow also bundles a curated set of
+pure-Python packages. Python plugins are loaded from `Documents/PythonPlugins`.
+The Scripts screen retains JavaScript plugins and adds a Python Plugins panel.
+
+Package providers are separated by capability: bundled packages work offline;
+PyPI is metadata-only; native iOS wheels must be built and packaged for iOS.
+Desktop/Linux wheels and arbitrary runtime `pip install` are not supported.
+See `Dolphy/Resources/Python/README.md` for details.
+
+The supplied Dolphy logo is installed as the iOS App Icon in the asset catalog.

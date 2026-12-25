@@ -158,6 +158,10 @@ struct ScriptsView: View {
                     }
                 }
 
+                DolphyCard(title: "Python Plugins", systemImage: "curlybraces") {
+                    PythonPluginsView()
+                }
+
                 DolphyCard(title: "Plugin skeleton", systemImage: "doc.plaintext") {
                     Text("""
                     /* DOLPHY {"name":"demo","version":"1.0","summary":"example"} */
