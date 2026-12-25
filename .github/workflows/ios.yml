@@ -16,8 +16,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.3.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Initialize build log
+        shell: bash
+        run: |
+          : > "$GITHUB_WORKSPACE/build.log"
+          echo "Build started: $(date -u)" | tee -a "$GITHUB_WORKSPACE/build.log"
+
+      - name: Select Xcode 16.4
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          elif [ -d /Applications/Xcode.app ]; then
+            sudo xcode-select -s /Applications/Xcode.app
+          else
+            echo "::error::Xcode installation was not found."
+            ls -la /Applications | grep -i Xcode || true
+            exit 1
+          fi
+          xcode-select -p
+          xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -41,13 +60,20 @@ jobs:
 
       - name: Generate Xcode project
         working-directory: ${{ steps.project.outputs.project_dir }}
-        run: xcodegen generate --spec "${{ steps.project.outputs.spec_path }}"
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodegen generate --spec "${{ steps.project.outputs.spec_path }}" 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
 
       - name: Show SDKs
-        run: xcodebuild -showsdks
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -showsdks 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
 
       - name: Build (device, unsigned)
         working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
         run: |
           set -o pipefail
           xcodebuild \
@@ -61,37 +87,44 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             ONLY_ACTIVE_ARCH=NO \
-            build | xcpretty || xcodebuild \
-            -project Dolphy.xcodeproj \
-            -scheme Dolphy \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            build
+            build 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
 
       - name: Package unsigned IPA
         working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
         run: |
-          set -e
-          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 2 -name "Dolphy.app" | head -1)
+          set -euo pipefail
+          APP="$(find build/Build/Products/Release-iphoneos -maxdepth 2 -name "Dolphy.app" -print -quit)"
+          if [ -z "$APP" ]; then
+            echo "::error::Dolphy.app was not found; build may have failed."
+            exit 1
+          fi
           echo "APP=$APP"
           mkdir -p out/Payload
           cp -R "$APP" out/Payload/
-          cd out && zip -qr Dolphy-unsigned.ipa Payload && cd ..
-          ls -la out
+          (cd out && zip -qr Dolphy-unsigned.ipa Payload)
+          ls -lah out
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dolphy-build-log
+          path: build.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload IPA artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Dolphy-unsigned-ipa
-          path: out/Dolphy-unsigned.ipa
+          path: ${{ steps.project.outputs.project_dir }}/out/Dolphy-unsigned.ipa
           if-no-files-found: error
 
       - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: success() && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: out/Dolphy-unsigned.ipa
+          files: ${{ steps.project.outputs.project_dir }}/out/Dolphy-unsigned.ipa
           generate_release_notes: true
