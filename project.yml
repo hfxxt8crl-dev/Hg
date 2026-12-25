@@ -1,0 +1,84 @@
+name: Dolphy
+options:
+  bundleIdPrefix: com.dolphy
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    ENABLE_BITCODE: NO
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "2.8.0"
+    CURRENT_PROJECT_VERSION: "28"
+    SWIFT_EMIT_LOC_STRINGS: YES
+targets:
+  Dolphy:
+    type: application
+    platform: iOS
+    sources:
+      - path: Dolphy
+        excludes:
+          - "Resources/IRDB"
+          - "Resources/Plugins"
+      - path: Dolphy/Resources/IRDB
+        type: folder
+      - path: Dolphy/Resources/Plugins
+        type: folder
+    entitlements:
+      path: Dolphy/Dolphy.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.dolphy.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dolphy.app
+        INFOPLIST_KEY_CFBundleDisplayName: Dolphy
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Dolphy uses Bluetooth for BLE tools, chat, scanners and IR bridges."
+        INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription: "Dolphy advertises BLE test payloads and HID services."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Dolphy serves the local audio page and discovers LAN devices."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Dolphy scans QR codes."
+        INFOPLIST_KEY_NSBonjourServices: "_dolphy._tcp _http._tcp"
+        INFOPLIST_KEY_NFCReaderUsageDescription: "Dolphy reads and writes NFC NDEF tags."
+        INFOPLIST_KEY_com.apple.developer.nfc.readersession.formats: "NDEF TAG"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+  DolphyWidget:
+    type: app-extension
+    platform: iOS
+    entitlements:
+      path: Widgets/DolphyWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.dolphy.app
+    sources:
+      - path: Widgets
+    entitlements:
+      path: Dolphy/Dolphy.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.dolphy.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dolphy.app.widget
+        INFOPLIST_KEY_CFBundleDisplayName: Dolphy
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+schemes:
+  Dolphy:
+    build:
+      targets:
+        Dolphy: all
+        DolphyWidget: all
+    run:
+      config: Release

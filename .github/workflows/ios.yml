@@ -1,0 +1,97 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Dolphy iOS
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.3.app || sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Locate XcodeGen specification
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          SPEC_PATH="$(find "$GITHUB_WORKSPACE" -type f -name project.yml -print -quit)"
+          if [ -z "$SPEC_PATH" ]; then
+            echo "::error::project.yml was not found in the checked-out repository."
+            echo "Repository root: $GITHUB_WORKSPACE"
+            find "$GITHUB_WORKSPACE" -maxdepth 3 -type f | sort | head -200
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$SPEC_PATH")"
+          echo "spec_path=$SPEC_PATH" >> "$GITHUB_OUTPUT"
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Found XcodeGen specification: $SPEC_PATH"
+
+      - name: Generate Xcode project
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: xcodegen generate --spec "${{ steps.project.outputs.spec_path }}"
+
+      - name: Show SDKs
+        run: xcodebuild -showsdks
+
+      - name: Build (device, unsigned)
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Dolphy.xcodeproj \
+            -scheme Dolphy \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO \
+            build | xcpretty || xcodebuild \
+            -project Dolphy.xcodeproj \
+            -scheme Dolphy \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: |
+          set -e
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 2 -name "Dolphy.app" | head -1)
+          echo "APP=$APP"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qr Dolphy-unsigned.ipa Payload && cd ..
+          ls -la out
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dolphy-unsigned-ipa
+          path: out/Dolphy-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/Dolphy-unsigned.ipa
+          generate_release_notes: true
