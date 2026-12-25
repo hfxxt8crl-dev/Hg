@@ -33,7 +33,18 @@ struct DolphyProvider: TimelineProvider {
 struct DolphyWidgetView: View {
     var entry: DolphyEntry
 
+    @ViewBuilder
     var body: some View {
+        if #available(iOSApplicationExtension 17.0, *) {
+            widgetContent
+                .containerBackground(.fill.tertiary, for: .widget)
+        } else {
+            widgetContent
+                .background(Color.gray.opacity(0.2))
+        }
+    }
+
+    private var widgetContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "dot.radiowaves.left.and.right")
@@ -47,7 +58,6 @@ struct DolphyWidgetView: View {
             }
         }
         .padding()
-        .containerBackground(.fill.tertiary, for: .widget)
     }
 }
 
