@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import JavaScriptCore
 
 struct DolphyPlugin: Identifiable, Hashable {

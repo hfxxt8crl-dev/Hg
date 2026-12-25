@@ -185,7 +185,7 @@ struct BLEChatView: View {
                     }
                     .padding(16)
                 }
-                .onChange(of: chat.messages.count) { _, _ in
+                .onChange(of: chat.messages.count) { _ in
                     if let last = chat.messages.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
                 }
             }
@@ -209,9 +209,13 @@ struct BLEChatView: View {
         .onAppear { chat.start() }
         .onDisappear { chat.stop() }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                StatusPill(text: "peers \(chat.peers.count)", active: chat.isHosting)
-            }
+            peerStatusToolbar
+        }
+    }
+
+    private var peerStatusToolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarTrailing) {
+            StatusPill(text: "peers \(chat.peers.count)", active: chat.isHosting)
         }
     }
 }

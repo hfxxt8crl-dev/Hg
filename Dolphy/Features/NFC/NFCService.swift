@@ -60,6 +60,22 @@ final class NFCService: NSObject, ObservableObject {
         let payload = NFCNDEFPayload.wellKnownTypeTextPayload(string: text, locale: Locale(identifier: "en"))!
         return NFCNDEFMessage(records: [payload])
     }
+
+    private static func identifier(for tag: NFCNDEFTag) -> String {
+        let data: Data?
+        if let tag = tag as? NFCISO7816Tag {
+            data = tag.identifier
+        } else if let tag = tag as? NFCMiFareTag {
+            data = tag.identifier
+        } else if let tag = tag as? NFCISO15693Tag {
+            data = tag.identifier
+        } else if let tag = tag as? NFCFeliCaTag {
+            data = tag.currentIDm
+        } else {
+            data = nil
+        }
+        return data?.map { String(format: "%02X", $0) }.joined() ?? "-"
+    }
 }
 
 extension NFCService: NFCNDEFReaderSessionDelegate {
@@ -120,7 +136,7 @@ extension NFCService: NFCNDEFReaderSessionDelegate {
                         if let text = String(data: record.payload, encoding: .utf8) { return text }
                         return record.payload.map { String(format: "%02X", $0) }.joined()
                     }
-                    let entry = NFCHistoryEntry(identifier: tag.identifier.map { String(format: "%02X", $0) }.joined(),
+                    let entry = NFCHistoryEntry(identifier: Self.identifier(for: tag),
                                                 technologies: ["NDEF"],
                                                 records: records)
                     DispatchQueue.main.async {

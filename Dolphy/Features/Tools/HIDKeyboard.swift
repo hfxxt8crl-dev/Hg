@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import CoreBluetooth
 
 /// BLE HID keyboard peripheral (HID over GATT, service 0x1812).

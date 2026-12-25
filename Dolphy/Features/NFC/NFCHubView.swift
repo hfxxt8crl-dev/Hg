@@ -54,7 +54,7 @@ struct NFCHubView: View {
                 .padding(16)
             }
             .background(DolphyTheme.backgroundGradient.ignoresSafeArea())
-            .onChange(of: nfc.lastEntry) { _, entry in
+            .onChange(of: nfc.lastEntry) { entry in
                 if let entry { state.addNFCHistory(entry) }
             }
         }

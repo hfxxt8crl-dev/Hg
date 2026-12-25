@@ -12,7 +12,7 @@ struct DolphyApp: App {
                 .environmentObject(state)
                 .environmentObject(irLibrary)
                 .environmentObject(bleController)
-                .preferredColorScheme(state.colorScheme.swiftUIValue)
+                .preferredColorScheme(state.appearance.swiftUIValue)
                 .tint(DolphyTheme.accent)
                 .onAppear {
                     state.bootstrap()

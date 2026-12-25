@@ -28,7 +28,14 @@ enum ProtocolEncoder {
 
     static func nec(address: UInt32, command: UInt32) -> [Int] {
         var out: [Int] = [9000, 4500]
-        let payload = UInt32((address & 0xFF) | ((~address & 0xFF) << 8) | ((command & 0xFF) << 16) | ((~command & 0xFF) << 24))
+        let addressByte: UInt32 = address & 0xFF
+        let invertedAddressByte: UInt32 = (~address) & 0xFF
+        let commandByte: UInt32 = command & 0xFF
+        let invertedCommandByte: UInt32 = (~command) & 0xFF
+        let payload: UInt32 = addressByte
+            | (invertedAddressByte << 8)
+            | (commandByte << 16)
+            | (invertedCommandByte << 24)
         for i in 0..<32 {
             let bit = (payload >> UInt32(i)) & 1
             out.append(560)
@@ -42,7 +49,12 @@ enum ProtocolEncoder {
 
     static func samsung(address: UInt32, command: UInt32) -> [Int] {
         var out: [Int] = [4500, 4500]
-        let payload = UInt32((address & 0xFF) | ((address & 0xFF) << 8) | ((command & 0xFF) << 16) | ((command & 0xFF) << 24))
+        let addressByte: UInt32 = address & 0xFF
+        let commandByte: UInt32 = command & 0xFF
+        let payload: UInt32 = addressByte
+            | (addressByte << 8)
+            | (commandByte << 16)
+            | (commandByte << 24)
         for i in 0..<32 {
             let bit = (payload >> UInt32(i)) & 1
             out.append(560)
