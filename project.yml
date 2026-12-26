@@ -43,6 +43,7 @@ targets:
         com.apple.developer.nfc.readersession.formats:
           - NDEF
     info:
+      path: Dolphy/Info.plist
       properties:
         NSBonjourServices:
           - _dolphy._tcp
